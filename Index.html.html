@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Castor Oil (HS 1515.30) • Export Business Model Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            canvas: '#0b0f17',
+            surface: '#131a26',
+            elevated: '#192232',
+            borderDark: '#263248',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      background-color: #0b0f17;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Crisp range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #263248;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #0b0f17;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].emerald-slider::-webkit-slider-thumb {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200 min-h-screen flex flex-col">
+
+  <!-- MAIN CENTERED CONTAINER -->
+  <div class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+    <!-- 1. TOP SUMMARY CARD (Modeled on Professor's Summary Card in Dark Theme) -->
+    <section class="relative bg-surface border-2 border-slate-700/90 rounded-2xl p-5 sm:p-7 shadow-[0_6px_0_0_rgba(15,23,42,0.95)] mb-6">
+      <!-- Header Row with Circular Origin Stamp -->
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs sm:text-sm font-medium text-slate-400">Export plan · season 2027</p>
+          <h1 id="cardProductTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mt-0.5">
+            Indian Castor Oil (Commercial Grade)
+          </h1>
+          <p id="cardProductSpec" class="text-xs sm:text-sm text-slate-300 font-mono mt-1">
+            HS 1515.30 · India line 1515.30.90 · 22 MT ISO Flexitank
+          </p>
+        </div>
+
+        <!-- Circular Stamp Badge -->
+        <div class="shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-emerald-400/80 bg-emerald-500/10 flex flex-col items-center justify-center text-center p-1.5 -rotate-6 shadow-inner">
+          <span class="text-[10px] sm:text-[11px] font-extrabold tracking-wider text-emerald-300 leading-tight uppercase">87% WORLD</span>
+          <span class="text-[10px] sm:text-[11px] font-extrabold tracking-wider text-white leading-tight uppercase">GUJARAT</span>
+          <span class="text-[10px] font-mono font-bold text-emerald-400 leading-tight">RANK #1</span>
+        </div>
+      </div>
+
+      <!-- Dashed Divider -->
+      <div class="border-t border-dashed border-slate-700 my-5"></div>
+
+      <!-- 2-Column x 4-Row Live Metrics Grid -->
+      <div class="grid grid-cols-2 gap-x-6 sm:gap-x-12 gap-y-4">
+        <!-- Row 1 -->
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Ship to</p>
+          <p id="sumShipTo" class="text-lg sm:text-2xl font-extrabold text-white mt-0.5">China</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Edge (RCA · world share)</p>
+          <p class="text-lg sm:text-2xl font-extrabold font-mono text-white mt-0.5">49.6 · 87.0%</p>
+        </div>
+
+        <!-- Row 2 -->
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Volume this year</p>
+          <p id="sumVolume" class="text-lg sm:text-2xl font-extrabold font-mono text-white mt-0.5">2,400 MT</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Export revenue</p>
+          <p id="sumRevenue" class="text-lg sm:text-2xl font-extrabold font-mono text-white mt-0.5">$3,768,000</p>
+        </div>
+
+        <!-- Row 3 -->
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Profit (base case)</p>
+          <p id="sumProfit" class="text-xl sm:text-3xl font-extrabold font-mono text-emerald-400 mt-0.5">+$372,000</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Break-even</p>
+          <p id="sumBreakeven" class="text-lg sm:text-2xl font-extrabold font-mono text-white mt-0.5">783 MT</p>
+        </div>
+
+        <!-- Row 4 -->
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Worst-case profit</p>
+          <p id="sumWorstProfit" class="text-lg sm:text-2xl font-extrabold font-mono text-rose-400 mt-0.5">-$4,800</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400 font-medium">Ready for the border</p>
+          <div class="flex items-center gap-2.5 mt-0.5">
+            <p id="sumBorderReady" class="text-lg sm:text-2xl font-extrabold font-mono text-amber-400">0%</p>
+            <span id="sumBorderHint" class="text-[11px] text-slate-400 hidden sm:inline">(Tick checks in Step 6)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 6-STEP PILL NAVIGATION BAR (Modeled on Screenshot 2 — Instant Tab Switching, Zero Scroll) -->
+    <nav aria-label="Export Plan Steps" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-5">
+      <button onclick="switchTab(1)" id="nav-tab-1" class="step-pill shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer">
+        <span class="pill-num w-5 h-5 rounded-full flex items-center justify-center text-xs font-extrabold">1</span>
+        <span>Product &amp; code</span>
+      </button>
+      <button onclick="switchTab(2)" id="nav-tab-2" class="step-pill shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer">
+        <span class="pill-num w-5 h-5 rounded-full flex items-center justify-center text-xs font-extrabold">2</span>
+        <span>Prove the edge</span>
+      </button>
+      <button onclick="switchTab(3)" id="nav-tab-3" class="step-pill shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer">
+        <span class="pill-num w-5 h-5 rounded-full flex items-center justify-center text-xs font-extrabold">3</span>
+        <span>Pick the market</span>
+      </button>
+      <button onclick="switchTab(4)" id="nav-tab-4" class="step-pill shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer">
+        <span class="pill-num w-5 h-5 rounded-full flex items-center justify-center text-xs font-extrabold">4</span>
+        <span>How much</span>
+      </button>
+      <button onclick="switchTab(5)" id="nav-tab-5" class="step-pill shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer">
+        <span class="pill-num w-5 h-5 rounded-full flex items-center justify-center text-xs font-extrabold">5</span>
+        <span>Money &amp; risk</span>
+      </button>
+      <button onclick="switchTab(6)" id="nav-tab-6" class="step-pill shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition cursor-pointer">
+        <span class="pill-num w-5 h-5 rounded-full flex items-center justify-center text-xs font-extrabold">6</span>
+        <span>Can we get in?</span>
+      </button>
+    </nav>
+
+    <!-- 3. TAB PANELS (Only 1 visible at a time) -->
+    <main class="bg-surface border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+
+      <!-- ===================================================================== -->
+      <!-- TAB 1: PRODUCT & CODE                                                 -->
+      <!-- ===================================================================== -->
+      <div id="panel-1" class="tab-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Step 1 · Product Specification &amp; HS Classification</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Select export grade below to update product baseline price and cost.</p>
+          </div>
+          <!-- Grade Selector -->
+          <div class="inline-flex rounded-xl bg-canvas p-1 border border-slate-800 self-start">
+            <button onclick="setProductGrade('commercial')" id="btn-grade-commercial" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
+              FSG Commercial (1515.30.90)
+            </button>
+            <button onclick="setProductGrade('pharma')" id="btn-grade-pharma" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+              BP Pharma Grade (1515.30.10)
+            </button>
+          </div>
+        </div>
+
+        <!-- Product Specification Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-800 mt-5">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-canvas text-slate-400 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4 font-semibold">Attribute</th>
+                <th class="py-3 px-4 font-semibold">Specification</th>
+                <th class="py-3 px-4 font-semibold">Trade &amp; Logistics Detail</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80">
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-300">ITC HS6 Code</td>
+                <td class="py-3 px-4 font-mono font-bold text-amber-400">151530</td>
+                <td class="py-3 px-4 text-slate-400">Castor oil &amp; fractions, refined or not, unmodified</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-300">India 8-Digit Line</td>
+                <td id="tblHs8" class="py-3 px-4 font-mono font-bold text-emerald-400">1515.30.90</td>
+                <td id="tblHs8Desc" class="py-3 px-4 text-slate-400">First Special Grade (FSG) — Industrial / Chemical derivatives</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-300">Origin Cluster</td>
+                <td class="py-3 px-4 font-bold text-white">Gujarat, India</td>
+                <td class="py-3 px-4 text-slate-400">Banaskantha &amp; Mehsana (&gt;85% of India's crushing capacity)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-300">Export Packaging</td>
+                <td id="tblPackaging" class="py-3 px-4 font-bold text-white">22 MT ISO Flexitank</td>
+                <td class="py-3 px-4 text-slate-400">20ft container bulk bladder (or 200 kg HDPE drums)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-300">Gateway Port</td>
+                <td class="py-3 px-4 font-bold text-white">Kandla / Mundra</td>
+                <td class="py-3 px-4 text-slate-400">Direct container lines to Shanghai, Newark &amp; Rotterdam</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 2: PROVE THE EDGE                                                 -->
+      <!-- ===================================================================== -->
+      <div id="panel-2" class="tab-panel hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Step 2 · India's Global Edge (2025 ITC Trade Map)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">RCA = 49.64 · India controls 87.04% of global exports at $1,571/MT (4.2% below world avg).</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 font-mono text-xs font-bold text-emerald-300">
+            RCA: 49.64 (Rank #1)
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-center">
+          <!-- Rival Exporters Table (7 cols) -->
+          <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-canvas text-slate-400 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-3 font-semibold">Exporter</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">2025 Value</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Share</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Unit Value</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80">
+                <tr class="bg-emerald-500/10 font-bold">
+                  <td class="py-2.5 px-3 text-emerald-300">#1 India</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-white">$1,063.76M</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-emerald-400">87.04%</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-white">$1,571/MT</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 text-slate-200">#2 Netherlands</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-300">$39.62M</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-300">3.24%</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-300">$2,119/MT</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 text-slate-200">#3 Germany</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-300">$38.21M</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-300">3.13%</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-300">$2,403/MT</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 text-slate-200">#4 United States</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-300">$19.03M</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-300">1.56%</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-300">$3,204/MT</td>
+                </tr>
+                <tr class="bg-canvas/60 text-slate-400">
+                  <td class="py-2.5 px-3 font-medium">World Total / Avg</td>
+                  <td class="py-2.5 px-3 text-right font-mono">$1,222.22M</td>
+                  <td class="py-2.5 px-3 text-right font-mono">100.0%</td>
+                  <td class="py-2.5 px-3 text-right font-mono">$1,640/MT</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Unit Value Comparison Chart (5 cols) -->
+          <div class="lg:col-span-5 bg-elevated border border-slate-800 rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Export Price Advantage ($/MT)</h3>
+            <div class="relative h-48">
+              <canvas id="chartEdgeUv"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 3: PICK THE MARKET                                                -->
+      <!-- ===================================================================== -->
+      <div id="panel-3" class="tab-panel hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">Step 3 · Target Market Scorecard &amp; Robustness</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Adjust weights (auto-normalized to 100%) to test ranking stability.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="setScorePreset('base')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition">
+              Base (40/20/20/20)
+            </button>
+            <button onclick="setScorePreset('robust')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-elevated text-slate-300 border border-slate-700 hover:border-emerald-500/40 hover:text-emerald-300 transition">
+              Robustness (20/25/35/20)
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Weight Sliders -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-4">
+          <div class="bg-elevated border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-300">Import Size</span>
+              <span id="lblWSize" class="font-mono font-bold text-amber-400">40%</span>
+            </div>
+            <input type="range" id="wSize" min="0" max="100" value="40" oninput="recalculateAll()">
+          </div>
+          <div class="bg-elevated border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-300">5Y Growth</span>
+              <span id="lblWGrowth" class="font-mono font-bold text-amber-400">20%</span>
+            </div>
+            <input type="range" id="wGrowth" min="0" max="100" value="20" oninput="recalculateAll()">
+          </div>
+          <div class="bg-elevated border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-300">Unit Value</span>
+              <span id="lblWPrice" class="font-mono font-bold text-amber-400">20%</span>
+            </div>
+            <input type="range" id="wPrice" min="0" max="100" value="20" oninput="recalculateAll()">
+          </div>
+          <div class="bg-elevated border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-300">India Share</span>
+              <span id="lblWShare" class="font-mono font-bold text-amber-400">20%</span>
+            </div>
+            <input type="range" id="wShare" min="0" max="100" value="20" oninput="recalculateAll()">
+          </div>
+        </div>
+
+        <!-- Scorecard Table + Live Bar Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-center">
+          <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-canvas text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+                  <th class="py-2.5 px-3">Market</th>
+                  <th class="py-2.5 px-2.5 text-right">Imports</th>
+                  <th class="py-2.5 px-2.5 text-right">5Y Gr.</th>
+                  <th class="py-2.5 px-2.5 text-right">Unit Val</th>
+                  <th class="py-2.5 px-2.5 text-right">IN Share</th>
+                  <th class="py-2.5 px-3 text-right text-emerald-400">Score</th>
+                </tr>
+              </thead>
+              <tbody id="scoreTableBody" class="divide-y divide-slate-800/80">
+                <!-- Dynamic -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-5 bg-elevated border border-slate-800 rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Live Weighted Score (0–10)</h3>
+            <div class="relative h-48">
+              <canvas id="chartMarketScore"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 4: HOW MUCH                                                       -->
+      <!-- ===================================================================== -->
+      <div id="panel-4" class="tab-panel hidden">
+        <div class="pb-4 border-b border-slate-800">
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">Step 4 · Year 1 Volume &amp; Market Share Check</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Bottom-up supply capacity checked against top-down target market import demand.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
+          <div class="bg-elevated border border-slate-800 rounded-xl p-4">
+            <div class="flex justify-between text-xs font-bold mb-2">
+              <span class="text-slate-200">Weekly Supply (MT / week)</span>
+              <span id="lblWeeklyVol" class="font-mono text-amber-400">50 MT</span>
+            </div>
+            <input type="range" id="inWeeklyVol" min="10" max="150" step="5" value="50" oninput="recalculateAll()">
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1 font-mono">
+              <span>10 MT/wk</span>
+              <span>150 MT/wk</span>
+            </div>
+          </div>
+
+          <div class="bg-elevated border border-slate-800 rounded-xl p-4">
+            <div class="flex justify-between text-xs font-bold mb-2">
+              <span class="text-slate-200">Active Supply Weeks / Year</span>
+              <span id="lblWeeks" class="font-mono text-amber-400">48 Weeks</span>
+            </div>
+            <input type="range" id="inWeeks" min="12" max="52" step="1" value="48" oninput="recalculateAll()">
+            <div class="flex justify-between text-[11px] text-slate-500 mt-1 font-mono">
+              <span>12 wks (Peak)</span>
+              <span>52 wks (Full yr)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Up vs Top-Down Summary + Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-center">
+          <div class="lg:col-span-6 space-y-3">
+            <div class="bg-elevated border border-slate-800 rounded-xl p-4 flex justify-between items-center">
+              <div>
+                <p class="text-xs text-slate-400">Bottom-Up Annual Supply</p>
+                <p id="volAnnualDisplay" class="text-xl font-extrabold font-mono text-white mt-0.5">2,400 MT</p>
+              </div>
+              <span id="volContainerDisplay" class="px-2.5 py-1 rounded-lg bg-canvas border border-slate-700 font-mono text-xs text-slate-300">~109 Flexitanks</span>
+            </div>
+
+            <div class="bg-elevated border border-slate-800 rounded-xl p-4 flex justify-between items-center">
+              <div>
+                <p class="text-xs text-slate-400">Top-Down Target Market Share</p>
+                <p id="volShareDisplay" class="text-xl font-extrabold font-mono text-emerald-400 mt-0.5">0.74% of China</p>
+              </div>
+              <span id="volTargetImports" class="font-mono text-xs text-slate-400">324,925 MT total</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-elevated border border-slate-800 rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Planned Volume vs. Break-Even (MT)</h3>
+            <div class="relative h-44">
+              <canvas id="chartVolumeCap"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 5: MONEY & RISK                                                   -->
+      <!-- ===================================================================== -->
+      <div id="panel-5" class="tab-panel hidden">
+        <div class="pb-4 border-b border-slate-800">
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">Step 5 · Unit Economics, Break-Even &amp; Stress Tests</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Adjust price, variable cost, and fixed overhead to stress-test Year 1 profitability.</p>
+        </div>
+
+        <!-- 3 Financial Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mt-4">
+          <div class="bg-elevated border border-slate-800 rounded-xl p-3.5">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-200">Selling Price ($/MT)</span>
+              <span id="lblPrice" class="font-mono text-emerald-400">$1,570</span>
+            </div>
+            <input type="range" id="inPrice" class="emerald-slider" min="1200" max="2200" step="10" value="1570" oninput="recalculateAll()">
+          </div>
+
+          <div class="bg-elevated border border-slate-800 rounded-xl p-3.5">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-200">Variable Cost ($/MT)</span>
+              <span id="lblCost" class="font-mono text-amber-400">$1,340</span>
+            </div>
+            <input type="range" id="inCost" min="1000" max="1800" step="10" value="1340" oninput="recalculateAll()">
+          </div>
+
+          <div class="bg-elevated border border-slate-800 rounded-xl p-3.5">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span class="text-slate-200">Fixed Costs ($/yr)</span>
+              <span id="lblFixed" class="font-mono text-amber-400">$180,000</span>
+            </div>
+            <input type="range" id="inFixed" min="50000" max="450000" step="5000" value="180000" oninput="recalculateAll()">
+          </div>
+        </div>
+
+        <!-- Stress Test Table + Bar Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-center">
+          <div class="lg:col-span-6 overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-canvas text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+                  <th class="py-2.5 px-3">Scenario</th>
+                  <th class="py-2.5 px-3 text-right">Assumption</th>
+                  <th class="py-2.5 px-3 text-right">Net Profit</th>
+                </tr>
+              </thead>
+              <tbody id="stressTableBody" class="divide-y divide-slate-800/80">
+                <!-- Dynamic -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-6 bg-elevated border border-slate-800 rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Scenario Profit Sensitivity ($)</h3>
+            <div class="relative h-48">
+              <canvas id="chartMoneyStress"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 6: CAN WE GET IN?                                                 -->
+      <!-- ===================================================================== -->
+      <div id="panel-6" class="tab-panel hidden">
+        <div class="pb-4 border-b border-slate-800">
+          <h2 class="text-lg sm:text-xl font-extrabold text-white">Step 6 · MacMap Tariffs, NTMs &amp; Border Readiness</h2>
+          <p class="text-xs text-slate-400 mt-0.5">2026 MacMap duties &amp; compliance checklist (tick completed items to update top summary card).</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5">
+          <!-- Left: MacMap Tariff & NTM Table (7 cols) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="overflow-x-auto rounded-xl border border-slate-800">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-canvas text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
+                    <th class="py-2.5 px-3">Exporter</th>
+                    <th class="py-2.5 px-3">China MFN / Pref</th>
+                    <th class="py-2.5 px-3">USA MFN / Pref</th>
+                    <th class="py-2.5 px-3">Remedies</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/80">
+                  <tr class="bg-emerald-500/10 font-bold">
+                    <td class="py-2.5 px-3 text-emerald-300">India (Us)</td>
+                    <td class="py-2.5 px-3 font-mono text-white">10% / 10%</td>
+                    <td class="py-2.5 px-3 font-mono text-emerald-400">0% / 0%</td>
+                    <td class="py-2.5 px-3 text-emerald-300">0 Active</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 text-slate-200">Netherlands</td>
+                    <td class="py-2.5 px-3 font-mono text-slate-300">10% / 10%</td>
+                    <td class="py-2.5 px-3 font-mono text-slate-300">0% / 0%</td>
+                    <td class="py-2.5 px-3 text-slate-400">0 Active</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3 text-slate-200">Germany</td>
+                    <td class="py-2.5 px-3 font-mono text-slate-300">10% / 10%</td>
+                    <td class="py-2.5 px-3 font-mono text-slate-300">0% / 0%</td>
+                    <td class="py-2.5 px-3 text-slate-400">0 Active</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bg-elevated border border-slate-800 rounded-xl p-3.5 text-xs space-y-1.5">
+              <div class="font-bold text-white">Key China NTMs (86 Total) &amp; Route:</div>
+              <div class="text-slate-300">• <strong class="text-amber-400">SPS (A140/A210):</strong> GACC facility registration &amp; residue limits.</div>
+              <div class="text-slate-300">• <strong class="text-amber-400">TBT (B310/B830):</strong> Mandarin drum labels &amp; GB quality certificates.</div>
+              <div class="text-slate-300">• <strong class="text-amber-400">Licensing (E100):</strong> Non-automatic import license · Route: Kandla → Shanghai (4,046 km).</div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Border Readiness Checklist (5 cols) -->
+          <div class="lg:col-span-5 bg-elevated border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-white">Border Readiness Checklist</h3>
+                <span id="checklistBadge" class="font-mono text-xs font-bold text-amber-400">0 / 4 Ready</span>
+              </div>
+              <div class="space-y-2.5 text-xs">
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-canvas border border-slate-800 cursor-pointer hover:border-slate-700">
+                  <input type="checkbox" class="border-check mt-0.5 accent-emerald-500 w-4 h-4 rounded" onchange="recalculateAll()">
+                  <span class="text-slate-200"><strong>GACC / FDA Registration:</strong> Exporter plant approved for destination customs.</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-canvas border border-slate-800 cursor-pointer hover:border-slate-700">
+                  <input type="checkbox" class="border-check mt-0.5 accent-emerald-500 w-4 h-4 rounded" onchange="recalculateAll()">
+                  <span class="text-slate-200"><strong>Lab COA &amp; Purity Test:</strong> Free fatty acid, moisture &amp; ricin-free certificate.</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-canvas border border-slate-800 cursor-pointer hover:border-slate-700">
+                  <input type="checkbox" class="border-check mt-0.5 accent-emerald-500 w-4 h-4 rounded" onchange="recalculateAll()">
+                  <span class="text-slate-200"><strong>Bilingual TBT Labels &amp; CoO:</strong> Mandarin/English markings &amp; Origin Cert.</span>
+                </label>
+                <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-canvas border border-slate-800 cursor-pointer hover:border-slate-700">
+                  <input type="checkbox" class="border-check mt-0.5 accent-emerald-500 w-4 h-4 rounded" onchange="recalculateAll()">
+                  <span class="text-slate-200"><strong>Import License &amp; Flexitank:</strong> E100 buyer license &amp; Kandla vessel slot.</span>
+                </label>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-3">Alt. Plan: Divert 20% volume to USA (0% tariff, 49 NTMs) if China delays licensing.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP FOOTER NAVIGATION BUTTONS (Prev / Next Step) -->
+      <div class="flex items-center justify-between mt-6 pt-4 border-t border-slate-800">
+        <button onclick="prevTab()" id="btnPrevStep" class="px-4 py-2 rounded-xl text-xs font-bold bg-elevated hover:bg-slate-800 text-slate-300 border border-slate-700 disabled:opacity-30 disabled:pointer-events-none transition">
+          ← Previous step
+        </button>
+        <span id="stepIndicatorText" class="text-xs font-mono text-slate-400">Step 1 of 6</span>
+        <button onclick="nextTab()" id="btnNextStep" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition">
+          Next step →
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EMPIRICAL DATA (2025 ITC TRADE MAP & 2026 MACMAP)
+    // =========================================================================
+    const markets = [
+      { id: 'China', name: 'China', importsM: 510.24, importTons: 324925, growth: 0, uv: 1570, share: 99.28, sSize: 10.0, sGrowth: 6.0, sPrice: 6.0, sShare: 10.0 },
+      { id: 'USA', name: 'United States', importsM: 101.64, importTons: 55754, growth: -7, uv: 1823, share: 98.53, sSize: 6.0, sGrowth: 4.0, sPrice: 9.0, sShare: 7.0 },
+      { id: 'Germany', name: 'Germany', importsM: 121.52, importTons: 70530, growth: -2, uv: 1723, share: 87.96, sSize: 7.0, sGrowth: 5.0, sPrice: 8.0, sShare: 6.0 },
+      { id: 'France', name: 'France', importsM: 77.59, importTons: 43508, growth: -13, uv: 1783, share: 94.40, sSize: 5.0, sGrowth: 3.0, sPrice: 8.5, sShare: 7.0 },
+      { id: 'Netherlands', name: 'Netherlands', importsM: 50.41, importTons: 29039, growth: -5, uv: 1736, share: 84.33, sSize: 4.0, sGrowth: 4.5, sPrice: 8.0, sShare: 6.0 }
+    ];
+
+    let currentTab = 1;
+    let chartEdgeUv, chartMarketScore, chartVolumeCap, chartMoneyStress;
+
+    // =========================================================================
+    // 2. TAB NAVIGATION LOGIC (Zero-Scroll Single-Screen Experience)
+    // =========================================================================
+    function switchTab(step) {
+      currentTab = step;
+      for (let i = 1; i <= 6; i++) {
+        const panel = document.getElementById('panel-' + i);
+        const pill = document.getElementById('nav-tab-' + i);
+        const numBadge = pill.querySelector('.pill-num');
+
+        if (i === step) {
+          panel.classList.remove('hidden');
+          pill.className = 'step-pill shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 border border-amber-400 shadow-md transition cursor-pointer';
+          numBadge.className = 'pill-num w-5 h-5 rounded-full flex items-center justify-center text-xs font-extrabold bg-slate-950 text-amber-400';
+        } else {
+          panel.classList.add('hidden');
+          pill.className = 'step-pill shrink-0 flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-surface text-slate-300 border border-slate-700/90 hover:border-slate-500 transition cursor-pointer';
+          numBadge.className = 'pill-num w-5 h-5 rounded-full flex items-center justify-center text-xs font-extrabold bg-amber-500 text-slate-950';
+        }
+      }
+
+      document.getElementById('stepIndicatorText').textContent = `Step ${step} of 6`;
+      document.getElementById('btnPrevStep').disabled = (step === 1);
+      document.getElementById('btnNextStep').textContent = (step === 6) ? 'Back to Step 1 ↺' : 'Next step →';
+    }
+
+    function prevTab() {
+      if (currentTab > 1) switchTab(currentTab - 1);
+    }
+
+    function nextTab() {
+      if (currentTab < 6) switchTab(currentTab + 1);
+      else switchTab(1);
+    }
+
+    // =========================================================================
+    // 3. PRODUCT GRADE & SCORECARD PRESETS
+    // =========================================================================
+    function setProductGrade(grade) {
+      const btnComm = document.getElementById('btn-grade-commercial');
+      const btnPhar = document.getElementById('btn-grade-pharma');
+
+      if (grade === 'commercial') {
+        btnComm.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition';
+        btnPhar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+        document.getElementById('cardProductTitle').textContent = 'Indian Castor Oil (Commercial Grade)';
+        document.getElementById('cardProductSpec').textContent = 'HS 1515.30 · India line 1515.30.90 · 22 MT ISO Flexitank';
+        document.getElementById('tblHs8').textContent = '1515.30.90';
+        document.getElementById('tblHs8Desc').textContent = 'First Special Grade (FSG) — Industrial / Chemical derivatives';
+        document.getElementById('tblPackaging').textContent = '22 MT ISO Flexitank';
+        document.getElementById('inPrice').value = 1570;
+        document.getElementById('inCost').value = 1340;
+      } else {
+        btnPhar.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition';
+        btnComm.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+        document.getElementById('cardProductTitle').textContent = 'Indian Castor Oil (Pharma BP Grade)';
+        document.getElementById('cardProductSpec').textContent = 'HS 1515.30 · India line 1515.30.10 · 200 kg HDPE Drums';
+        document.getElementById('tblHs8').textContent = '1515.30.10';
+        document.getElementById('tblHs8Desc').textContent = 'Edible / British Pharmacopoeia (BP) Cold-Pressed Grade';
+        document.getElementById('tblPackaging').textContent = '200 kg HDPE Drums';
+        document.getElementById('inPrice').value = 1820;
+        document.getElementById('inCost').value = 1510;
+      }
+      recalculateAll();
+    }
+
+    function setScorePreset(mode) {
+      if (mode === 'base') {
+        document.getElementById('wSize').value = 40;
+        document.getElementById('wGrowth').value = 20;
+        document.getElementById('wPrice').value = 20;
+        document.getElementById('wShare').value = 20;
+      } else {
+        document.getElementById('wSize').value = 20;
+        document.getElementById('wGrowth').value = 25;
+        document.getElementById('wPrice').value = 35;
+        document.getElementById('wShare').value = 20;
+      }
+      recalculateAll();
+    }
+
+    // =========================================================================
+    // 4. INITIALIZE CHARTS
+    // =========================================================================
+    function initCharts() {
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.font.family = "'Inter', sans-serif";
+      Chart.defaults.font.size = 11;
+
+      // Tab 2: Unit Value Chart
+      chartEdgeUv = new Chart(document.getElementById('chartEdgeUv').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['India (#1)', 'World Avg', 'Netherlands', 'Germany', 'USA'],
+          datasets: [{
+            data: [1571, 1640, 2119, 2403, 3204],
+            backgroundColor: ['#10b981', '#475569', '#38bdf8', '#818cf8', '#f59e0b'],
+            borderRadius: 5,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { color: '#1e293b' }, ticks: { callback: v => '$' + v } },
+            y: { grid: { display: false }, ticks: { color: '#e2e8f0' } }
+          }
+        }
+      });
+
+      // Tab 3: Scorecard Bar Chart
+      chartMarketScore = new Chart(document.getElementById('chartMarketScore').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: markets.map(m => m.name),
+          datasets: [{
+            label: 'Weighted Score',
+            data: [8.4, 6.4, 6.2, 5.0, 4.8],
+            backgroundColor: ['#10b981', '#f59e0b', '#38bdf8', '#64748b', '#64748b'],
+            borderRadius: 5,
+            barThickness: 18
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { min: 0, max: 10, grid: { color: '#1e293b' } },
+            y: { grid: { display: false }, ticks: { color: '#e2e8f0' } }
+          }
+        }
+      });
+
+      // Tab 4: Volume vs Break-Even Chart
+      chartVolumeCap = new Chart(document.getElementById('chartVolumeCap').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Break-Even Vol', 'Planned Vol'],
+          datasets: [{
+            data: [783, 2400],
+            backgroundColor: ['#f59e0b', '#10b981'],
+            borderRadius: 6,
+            barThickness: 36
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { weight: '700' } } },
+            y: { grid: { color: '#1e293b' }, ticks: { callback: v => v + ' MT' } }
+          }
+        }
+      });
+
+      // Tab 5: Stress Test Profit Chart
+      chartMoneyStress = new Chart(document.getElementById('chartMoneyStress').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['Base Case', 'Vol -30%', 'Cost +10%', 'Price -10%'],
+          datasets: [{
+            data: [372000, 206400, 50400, -4800],
+            backgroundColor: ['#10b981', '#38bdf8', '#f59e0b', '#f43f5e'],
+            borderRadius: 6,
+            barThickness: 30
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#e2e8f0' } },
+            y: { grid: { color: '#1e293b' }, ticks: { callback: v => (v < 0 ? '-$' + Math.abs(v / 1000) + 'k' : '$' + (v / 1000) + 'k') } }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. LIVE RECALCULATION ENGINE
+    // =========================================================================
+    function fmtMoney(v, plus = false) {
+      const n = Math.round(v);
+      if (n < 0) return '-$' + Math.abs(n).toLocaleString('en-US');
+      return (plus && n > 0 ? '+$' : '$') + n.toLocaleString('en-US');
+    }
+
+    function recalculateAll() {
+      // 1. Scorecard Weights
+      const wS = parseFloat(document.getElementById('wSize').value) || 0;
+      const wG = parseFloat(document.getElementById('wGrowth').value) || 0;
+      const wP = parseFloat(document.getElementById('wPrice').value) || 0;
+      const wSh = parseFloat(document.getElementById('wShare').value) || 0;
+      const wSum = wS + wG + wP + wSh;
+      const div = wSum > 0 ? wSum : 1;
+
+      const nS = wSum > 0 ? wS / div : 0.25;
+      const nG = wSum > 0 ? wG / div : 0.25;
+      const nP = wSum > 0 ? wP / div : 0.25;
+      const nSh = wSum > 0 ? wSh / div : 0.25;
+
+      document.getElementById('lblWSize').textContent = wS + '%';
+      document.getElementById('lblWGrowth').textContent = wG + '%';
+      document.getElementById('lblWPrice').textContent = wP + '%';
+      document.getElementById('lblWShare').textContent = wSh + '%';
+
+      const ranked = markets.map(m => ({
+        ...m,
+        score: (m.sSize * nS) + (m.sGrowth * nG) + (m.sPrice * nP) + (m.sShare * nSh)
+      })).sort((a, b) => b.score - a.score);
+
+      const winner = ranked[0];
+
+      // Update Scorecard Table
+      document.getElementById('scoreTableBody').innerHTML = ranked.map((m, idx) => `
+        <tr class="${idx === 0 ? 'bg-emerald-500/10 font-bold' : ''}">
+          <td class="py-2.5 px-3 ${idx === 0 ? 'text-emerald-300' : 'text-slate-200'}">#${idx + 1} ${m.name}</td>
+          <td class="py-2.5 px-2.5 text-right font-mono text-slate-300">$${m.importsM.toFixed(1)}M</td>
+          <td class="py-2.5 px-2.5 text-right font-mono text-slate-400">${m.growth}%</td>
+          <td class="py-2.5 px-2.5 text-right font-mono text-slate-200">$${m.uv}</td>
+          <td class="py-2.5 px-2.5 text-right font-mono text-slate-300">${m.share.toFixed(1)}%</td>
+          <td class="py-2.5 px-3 text-right font-mono font-extrabold ${idx === 0 ? 'text-emerald-400' : 'text-white'}">${m.score.toFixed(2)}</td>
+        </tr>
+      `).join('');
+
+      if (chartMarketScore) {
+        chartMarketScore.data.labels = ranked.map(m => m.name);
+        chartMarketScore.data.datasets[0].data = ranked.map(m => Number(m.score.toFixed(2)));
+        chartMarketScore.data.datasets[0].backgroundColor = ranked.map((_, i) => i === 0 ? '#10b981' : '#38bdf8');
+        chartMarketScore.update('none');
+      }
+
+      // 2. Volume & Financials
+      const weeklyVol = parseFloat(document.getElementById('inWeeklyVol').value) || 0;
+      const weeks = parseFloat(document.getElementById('inWeeks').value) || 0;
+      const price = parseFloat(document.getElementById('inPrice').value) || 0;
+      const cost = parseFloat(document.getElementById('inCost').value) || 0;
+      const fixed = parseFloat(document.getElementById('inFixed').value) || 0;
+
+      document.getElementById('lblWeeklyVol').textContent = `${weeklyVol} MT`;
+      document.getElementById('lblWeeks').textContent = `${weeks} Weeks`;
+      document.getElementById('lblPrice').textContent = `$${price.toLocaleString()}`;
+      document.getElementById('lblCost').textContent = `$${cost.toLocaleString()}`;
+      document.getElementById('lblFixed').textContent = `$${fixed.toLocaleString()}`;
+
+      const totalVol = weeklyVol * weeks;
+      const sharePct = (totalVol / winner.importTons) * 100;
+      const revenue = totalVol * price;
+      const margin = price - cost;
+      const baseProfit = (totalVol * margin) - fixed;
+      const bep = margin > 0 ? Math.ceil(fixed / margin) : Infinity;
+
+      // Update Step 4
+      document.getElementById('volAnnualDisplay').textContent = `${totalVol.toLocaleString()} MT`;
+      document.getElementById('volContainerDisplay').textContent = `~${Math.ceil(totalVol / 22)} Flexitanks`;
+      document.getElementById('volShareDisplay').textContent = `${sharePct.toFixed(2)}% of ${winner.name}`;
+      document.getElementById('volTargetImports').textContent = `${winner.importTons.toLocaleString()} MT total`;
+
+      if (chartVolumeCap) {
+        chartVolumeCap.data.datasets[0].data = [isFinite(bep) ? bep : 0, totalVol];
+        chartVolumeCap.update('none');
+      }
+
+      // 3. Stress Tests
+      const pVol = ((totalVol * 0.70) * margin) - fixed;
+      const pCost = (totalVol * (price - cost * 1.10)) - fixed;
+      const pPrice = (totalVol * (price * 0.90 - cost)) - fixed;
+      const worstProfit = Math.min(pVol, pCost, pPrice);
+
+      document.getElementById('stressTableBody').innerHTML = `
+        <tr class="bg-emerald-500/10 font-bold">
+          <td class="py-2.5 px-3 text-emerald-300">Base Case</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-300">${totalVol.toLocaleString()} MT @ $${price}</td>
+          <td class="py-2.5 px-3 text-right font-mono ${baseProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoney(baseProfit, true)}</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-3 text-slate-200">Volume Shock</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-400">-30% Volume</td>
+          <td class="py-2.5 px-3 text-right font-mono ${pVol >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoney(pVol, true)}</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-3 text-slate-200">Seed Cost Surge</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-400">+10% Var. Cost</td>
+          <td class="py-2.5 px-3 text-right font-mono ${pCost >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoney(pCost, true)}</td>
+        </tr>
+        <tr>
+          <td class="py-2.5 px-3 text-slate-200">Price Squeeze</td>
+          <td class="py-2.5 px-3 text-right font-mono text-slate-400">-10% FOB Price</td>
+          <td class="py-2.5 px-3 text-right font-mono ${pPrice >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtMoney(pPrice, true)}</td>
+        </tr>
+      `;
+
+      if (chartMoneyStress) {
+        chartMoneyStress.data.datasets[0].data = [baseProfit, pVol, pCost, pPrice];
+        chartMoneyStress.data.datasets[0].backgroundColor = [baseProfit, pVol, pCost, pPrice].map(v => v >= 0 ? '#10b981' : '#f43f5e');
+        chartMoneyStress.update('none');
+      }
+
+      // 4. Border Readiness Checklist
+      const checks = document.querySelectorAll('.border-check');
+      const checkedCount = Array.from(checks).filter(c => c.checked).length;
+      const readyPct = Math.round((checkedCount / checks.length) * 100);
+      document.getElementById('checklistBadge').textContent = `${checkedCount} / ${checks.length} Ready`;
+
+      // 5. Update Top Summary Card
+      document.getElementById('sumShipTo').textContent = winner.name;
+      document.getElementById('sumVolume').textContent = `${totalVol.toLocaleString()} MT`;
+      document.getElementById('sumRevenue').textContent = fmtMoney(revenue);
+
+      const sumProfitEl = document.getElementById('sumProfit');
+      sumProfitEl.textContent = fmtMoney(baseProfit, true);
+      sumProfitEl.className = `text-xl sm:text-3xl font-extrabold font-mono mt-0.5 ${baseProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('sumBreakeven').textContent = isFinite(bep) ? `${bep.toLocaleString()} MT` : 'N/A';
+
+      const sumWorstEl = document.getElementById('sumWorstProfit');
+      sumWorstEl.textContent = fmtMoney(worstProfit, true);
+      sumWorstEl.className = `text-lg sm:text-2xl font-extrabold font-mono mt-0.5 ${worstProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const sumBorderEl = document.getElementById('sumBorderReady');
+      sumBorderEl.textContent = `${readyPct}%`;
+      sumBorderEl.className = `text-lg sm:text-2xl font-extrabold font-mono ${readyPct === 100 ? 'text-emerald-400' : 'text-amber-400'}`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      switchTab(1);
+      recalculateAll();
+    });
+  </script>
+</body>
+</html>
